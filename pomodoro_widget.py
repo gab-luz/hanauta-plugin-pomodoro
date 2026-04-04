@@ -32,6 +32,7 @@ if str(APP_DIR) not in sys.path:
     sys.path.append(str(APP_DIR))
 
 from pyqt.shared.runtime import entry_command, python_executable
+from pyqt.shared.plugin_bridge import trigger_fullscreen_alert
 from pyqt.shared.theme import load_theme_palette, palette_mtime, rgba
 from pyqt.shared.button_helpers import create_close_button
 
@@ -129,6 +130,7 @@ def load_settings_state() -> dict:
 
 
 def notify(title: str, body: str) -> None:
+    trigger_fullscreen_alert(title, body, "discrete")
     try:
         subprocess.Popen(
             ["notify-send", "-a", "Hanauta Pomodoro", title, body],
@@ -262,8 +264,13 @@ class PomodoroWidget(QWidget):
         actions = QHBoxLayout()
         actions.setSpacing(8)
         self.settings_button = self._icon_button("settings")
+        self.settings_button.setToolTip("Open Pomodoro settings")
+        self.settings_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.settings_button.clicked.connect(self._open_settings)
         self.close_button = create_close_button(material_icon("close"), self.material_font)
+        self.close_button.setObjectName("iconButton")
+        self.close_button.setToolTip("Close Pomodoro")
+        self.close_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.close_button.clicked.connect(self.close)
         actions.addWidget(self.settings_button)
         actions.addWidget(self.close_button)
@@ -300,8 +307,12 @@ class PomodoroWidget(QWidget):
         controls.setSpacing(12)
         controls.setContentsMargins(0, 2, 0, 0)
         self.start_pause_button = self._icon_action_button("play_arrow")
+        self.start_pause_button.setToolTip("Start timer")
+        self.start_pause_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.start_pause_button.clicked.connect(self._toggle_running)
         self.reset_button = self._icon_action_button("restart_alt")
+        self.reset_button.setToolTip("Restart current session")
+        self.reset_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.reset_button.clicked.connect(lambda: self._reset_mode(self.mode))
         controls.addStretch(1)
         controls.addWidget(self.start_pause_button)
@@ -351,6 +362,7 @@ class PomodoroWidget(QWidget):
         button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         button.setFixedSize(38, 38)
         button.setFont(QFont(self.icon_font, 18))
+        button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         return button
 
     def _icon_action_button(self, name: str) -> QPushButton:
@@ -359,6 +371,7 @@ class PomodoroWidget(QWidget):
         button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         button.setFixedSize(44, 44)
         button.setFont(QFont(self.icon_font, 22))
+        button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         return button
 
     def _apply_shadow(self) -> None:
@@ -426,16 +439,16 @@ class PomodoroWidget(QWidget):
                 color: {theme.text};
             }}
             QPushButton#iconButton {{
-                background: {rgba(theme.surface_container_high, 0.88)};
+                background: transparent;
                 color: {theme.primary};
-                border: 1px solid {rgba(theme.outline, 0.16)};
+                border: none;
                 border-radius: 999px;
                 font-family: "{self.icon_font}";
             }}
             QPushButton#actionButton {{
                 background: {rgba(theme.surface_container_high, 0.88)};
                 color: {theme.primary};
-                border: 1px solid {rgba(theme.outline, 0.16)};
+                border: none;
                 border-radius: 999px;
                 font-family: "{self.icon_font}";
             }}
@@ -443,7 +456,7 @@ class PomodoroWidget(QWidget):
                 background: {rgba(theme.surface_container_high, 0.88)};
                 color: {theme.text};
                 border: 1px solid {rgba(theme.outline, 0.16)};
-                border-radius: 999px;
+                border-radius: 14px;
                 padding: 12px 14px;
                 font-weight: 600;
             }}
